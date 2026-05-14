@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System | Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0f172a;    /* Deep Navy */
+            --accent: #3b82f6;     /* Modern Blue */
+            --bg-light: #f8fafc;
+            --text-main: #334155;
+            --white: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--white);
+            padding: 120px 20px 140px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle background pattern */
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+            opacity: 0.1;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 20px;
+            opacity: 0.8;
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
+            position: relative;
+        }
+
+        /* NAV CARDS CONTAINER */
+        .container {
+            max-width: 1100px;
+            margin: -70px auto 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 40px 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.15);
+        }
+
+        /* ICON STYLING */
+        .icon-box {
+            width: 70px;
+            height: 70px;
+            background: #eff6ff;
+            color: var(--accent);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 20px;
+            transition: 0.3s;
+        }
+
+        .card:hover .icon-box {
+            background: var(--accent);
+            color: white;
+        }
+
+        .card h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .card p {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: block;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* ABOUT SECTION */
+        .about {
+            max-width: 800px;
+            margin: 80px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .about h2 {
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .about p {
+            font-size: 18px;
+            color: #64748b;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--primary);
+            color: #94a3b8;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 80px;
+            font-size: 14px;
+            border-top: 1px solid #1e293b;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .container { margin-top: -40px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="hero">
+    <h1>Smart Attendance System</h1>
+    <p>A unified ecosystem for automated lecture attendance, financial clearance validation, and secure examination management.</p>
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <div class="icon-box">
+            <i class="fas fa-wallet"></i>
+        </div>
+        <h3>Finance Portal</h3>
+        <p>Monitor fee collections, update student balances, and manage financial clearance records.</p>
+        <a href="/finance-dashboard" class="btn">Enter Finance</a>
+    </div>
+
+    <div class="card">
+        <div class="icon-box">
+            <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <h3>Academic Session</h3>
+        <p>Launch live classes, track real-time attendance, and generate session reports instantly.</p>
+        <a href="/lecturer-dashboard" class="btn">Enter Lecturer</a>
+    </div>
+
+    <div class="card">
+        <div class="icon-box">
+            <i class="fas fa-user-shield"></i>
+        </div>
+        <h3>System Admin</h3>
+        <p>Configure academic units, manage user roles, and audit system-wide attendance activities.</p>
+        <a href="/admin-dashboard" class="btn">Enter Admin</a>
+    </div>
+
+</div>
+
+<div class="about">
+    <h2>Institutional Efficiency</h2>
+    <p>
+        Our platform bridges the gap between the registrar, finance department, and lecture halls. 
+        By leveraging barcode technology, we ensure that the right student is in the right place, 
+        at the right time, with the right clearance.
+    </p>
+</div>
+
+<footer>
+    <div style="margin-bottom: 10px;">
+        <i class="fas fa-shield-alt" style="color: var(--accent);"></i> Secured by Smart Attendance Core
+    </div>
+    © 2026 Smart Attendance System | Academic Enterprise Solutions | All Rights Reserved
+</footer>
+
+</body>
+</html>

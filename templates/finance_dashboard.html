@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Finance Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --bg: #f4f7f6;
+            --white: #fff;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            padding: 20px 0;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            color: var(--accent);
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            background: #34495e;
+            color: white;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 220px;
+            padding: 30px;
+            width: calc(100% - 220px);
+            position: relative;
+        }
+
+        /* TOAST NOTIFICATIONS */
+        #flash-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast-msg {
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-weight: 600;
+            min-width: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideIn 0.4s ease-out forwards;
+            transition: opacity 0.5s ease;
+        }
+
+        .toast-error {
+            background: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .header p {
+            color: #7f8c8d;
+        }
+
+        /* CARD */
+        .card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        /* STATUS BADGES */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .cleared {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* INPUT */
+        input[type="number"] {
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 90px;
+        }
+
+        /* BUTTON */
+        button {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 5px;
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .sidebar h2, .sidebar a span {
+                display: none;
+            }
+
+            .main {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Finance</h2>
+    <a href="#"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+</div>
+
+<div class="main">
+    <div id="flash-container"></div>
+
+    <div class="header">
+        <h1>Finance Dashboard</h1>
+        <p>Manage student payments and fee balances</p>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Reg No</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Deposit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in finance_data %}
+                <tr>
+                    <td>{{ s[1] }}</td>
+                    <td>{{ s[2] }}</td>
+                    <td>KES {{ s[5] }}</td>
+
+                    <td>
+                        {% if s[6] == 'Cleared' %}
+                            <span class="badge cleared">Cleared</span>
+                        {% else %}
+                            <span class="badge pending">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form onsubmit="depositFee(event)">
+                            <input type="hidden" name="student_id" value="{{ s[0] }}">
+                            <input type="number" name="amount" placeholder="Amount" required min="1">
+                            <button type="submit"><i class="fas fa-plus"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+/**
+ * Displays a non-blocking toast notification
+ */
+function showToast(message, isError = false) {
+    const container = document.getElementById("flash-container");
+    const toast = document.createElement("div");
+    
+    toast.className = `toast-msg ${isError ? 'toast-error' : ''}`;
+    toast.innerHTML = `
+        <span>${message}</span>
+        <i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i>
+    `;
+
+    container.appendChild(toast);
+
+    // Auto-remove the toast after 3 seconds
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+/**
+ * Handles the AJAX deposit request
+ */
+function depositFee(event) {
+    event.preventDefault();
+
+    let form = event.target;
+    let studentId = form.querySelector("input[name='student_id']").value;
+    let amount = form.querySelector("input[name='amount']").value;
+    let submitBtn = form.querySelector("button");
+
+    // UI Feedback: Disable button to prevent double submission
+    submitBtn.disabled = true;
+
+    fetch("/deposit", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `student_id=${studentId}&amount=${amount}`
+    })
+    .then(async res => {
+        const text = await res.text();
+        if (!res.ok) throw new Error(text);
+        return text;
+    })
+    .then(msg => {
+        showToast(msg); // Show "Payment updated successfully"
+        
+        // Brief delay before reload so user sees the message
+        setTimeout(() => {
+            location.reload();
+        }, 1500);
+    })
+    .catch(err => {
+        showToast(err.message || "Error updating payment", true);
+        submitBtn.disabled = false;
+    });
+}
+</script>
+
+</body>
+</html>

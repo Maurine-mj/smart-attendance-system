@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional ID Scanner | Smart Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --info: #2980b9;
+            --bg: #f0f2f5;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: var(--bg); 
+            transition: background 0.4s ease; 
+        }
+
+        .scanner-container {
+            background: white; 
+            padding: 50px 40px; 
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent);
+            animation: scanLine 3s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes scanLine {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        h2 { 
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        p { 
+            color: #64748b; 
+            margin-bottom: 20px;
+        }
+
+        .session-info {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 20px;
+        }
+
+        #reg_no {
+            padding: 20px; 
+            font-size: 28px; 
+            border: 3px solid #e2e8f0;
+            border-radius: 16px; 
+            width: 100%; 
+            text-align: center; 
+            background: #f8fafc;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        #reg_no:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+        }
+
+        #message-box {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 12px;
+            display: none;
+            font-weight: 600;
+        }
+
+        .success { background-color: #dcfce7; color: #166534; }
+        .error { background-color: #fee2e2; color: #991b1b; }
+        .info { background-color: #e0f2fe; color: #075985; }
+
+        .back-nav {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        .back-nav button {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="back-nav">
+    <button onclick="history.back()">← Back</button>
+</div>
+
+<div class="scanner-container">
+    <h2>Scan Student ID</h2>
+
+    <!-- 🔥 SHOW SESSION INFO -->
+    <div class="session-info">
+        Session: <strong id="sessionDisplay"></strong>
+    </div>
+
+    <form id="attendance-form">
+        <input type="text" name="reg_no" id="reg_no" placeholder="SCAN ID" autocomplete="off">
+
+        <!-- ✅ VERY IMPORTANT FIX -->
+        <input type="hidden" name="session_id" id="session_id">
+        <input type="hidden" name="session_type" id="session_type">
+    </form>
+
+    <div id="message-box"></div>
+</div>
+
+<script>
+const input = document.getElementById('reg_no');
+const form = document.getElementById('attendance-form');
+const msgBox = document.getElementById('message-box');
+
+// ✅ GET VALUES FROM URL
+const urlParams = new URLSearchParams(window.location.search);
+const session_id = urlParams.get('session_id');
+const session_type = urlParams.get('session_type');
+
+// ✅ SET THEM INTO FORM
+document.getElementById('session_id').value = session_id;
+document.getElementById('session_type').value = session_type;
+
+// ✅ DISPLAY SESSION INFO
+document.getElementById('sessionDisplay').innerText =
+    session_type + " | ID: " + session_id;
+
+// Safety check
+if (!session_id || !session_type) {
+    alert("Missing session info. Please reopen scanner from session page.");
+}
+
+// Focus always
+window.onload = () => input.focus();
+document.addEventListener('click', () => input.focus());
+
+// Submit on ENTER (scanner triggers enter automatically)
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    fetch('/scan-barcode', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        msgBox.innerHTML = data.message;
+        msgBox.className = data.status;
+        msgBox.style.display = 'block';
+
+        input.value = '';
+
+        setTimeout(() => {
+            msgBox.style.display = 'none';
+        }, 2000);
+    })
+    .catch(() => {
+        msgBox.innerHTML = "Connection error";
+        msgBox.className = "error";
+        msgBox.style.display = 'block';
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Exam Attendance Session</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            padding: 20px;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 6px solid #8e44ad; /* Exam Purple Accent */
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h2 { margin: 0; color: #2c3e50; }
+        p { margin: 5px 0 0 0; color: #7f8c8d; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            /* Add a border around the entire table */
+            border: 2px solid #2c3e50; 
+            margin: 20px auto;
+        }
+
+        th, td {
+            /* This creates the visible grid lines for rows AND columns */
+            border: 1px solid #2c3e50; 
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 13px;
+            /* Ensure white lines between dark headers */
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+
+        /* Keep the sub-header colors slightly different for visual hierarchy */
+        thead tr:nth-child(2) th {
+            background: #34495e;
+            font-size: 11px;
+        }
+
+        /* Optional: Add a zebra-stripe effect to make rows easier to follow */
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Status Styling */
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .cleared { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .pending-fee { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        
+        .present { color: #27ae60; font-weight: bold; }
+        .absent { color: #e74c3c; font-weight: bold; }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 10px; }
+        
+        .back-btn, .scan-btn, .end-btn {
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn { background: #95a5a6; color: white; }
+        .scan-btn { background: #8e44ad; color: white; }
+        .end-btn { background: #c0392b; color: white; }
+
+        .back-btn:hover, .scan-btn:hover, .end-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="top-bar">
+        <div>
+            <h2>{{ unit_name }} ({{ unit_code }})</h2>
+            <p><i class="fas fa-file-signature"></i> Final Examination Session | ID: #{{ session_id }}</p>
+        </div>
+
+        <div class="btn-group">
+            <a href="/lecturer-dashboard" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+            <a href="/scan-id?session_id={{ session_id }}&session_type=exam" class="scan-btn" target="_self">
+                <i class="fas fa-qrcode"></i> Open Scanner
+            </a>
+
+            <form method="POST" action="/lecturer/end-exam" style="display:inline;">
+                <input type="hidden" name="session_id" value="{{ session_id }}">
+                <button type="submit" class="end-btn">
+                    <i class="fas fa-power-off"></i> End Exam
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th rowspan="2">Student Name</th>
+            <th rowspan="2">Registration No</th>
+            <th rowspan="2">Financial Status</th>
+            <th colspan="4" style="text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2);">Exam Attendance</th>
+        </tr>
+        <tr>
+            <th style="font-size: 11px; background: #34495e;">Normal Exam</th>
+            <th style="font-size: 11px; background: #34495e;">Supplementary</th>
+            <th style="font-size: 11px; background: #34495e;">Special</th>
+            <th style="font-size: 11px; background: #34495e;">Retake</th>
+        </tr>
+    </thead>
+    <tbody id="attendanceTable">
+        {% for s in students %}
+        <tr>
+            <td>{{ s[0] }}</td>
+            <td>{{ s[1] }}</td>
+            <td>
+                <span class="badge {% if s[3] == 'Cleared' %}cleared{% else %}pending-fee{% endif %}">
+                    {{ s[3] }}
+                </span>
+            </td>
+            
+            {# We loop through the 4 types: Normal, Supp, Special, Retake #}
+            {% set exam_types = ['Normal', 'Supplementary', 'Special', 'Retake'] %}
+            {% for type in exam_types %}
+            <td id="cell-{{ s[2] }}-{{ type }}" style="text-align: center;">
+                {% for record in attendance_records %}
+                    {# record[0]=student_id, record[1]=exam_type, record[2]=status #}
+                    {% if record[0] == s[2] and record[1] == type %}
+                        {% if record[2] == 'PRESENT' %}
+                            <span class='present'><i class='fas fa-check-circle'></i></span>
+                        {% else %}
+                            <span class='absent'><i class='fas fa-times-circle'></i></span>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+function refreshExamAttendance() {
+    fetch("/api/get-session-attendance/exam/{{ session_id }}")
+    .then(res => res.json())
+    .then(data => {
+        data.forEach(r => {
+            let studentId = r[0]; 
+            let examType = r[1]; // Ensure your API returns the exam type (Normal, etc.)
+            let status = r[2]; 
+
+            let cell = document.getElementById(`cell-${studentId}-${examType}`);
+
+            if (cell) {
+                if (status === "PRESENT") {
+                    cell.innerHTML = "<span class='present'><i class='fas fa-check-circle'></i></span>";
+                } else {
+                    cell.innerHTML = "<span class='absent'><i class='fas fa-times-circle'></i></span>";
+                }
+            }
+        });
+    })
+    .catch(err => console.error("Update Error:", err));
+}
+
+// Refresh every 2 seconds to match your CAT session logic
+setInterval(refreshExamAttendance, 2000);
+refreshExamAttendance();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Exam Report | {{ unit_code }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e293b; --accent: #3b82f6; --success: #10b981;
+            --danger: #ef4444; --bg: #f8fafc; --white: #ffffff;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: #334155; padding: 40px 20px; }
+        .report-container { max-width: 1000px; margin: auto; }
+        .header-card { background: var(--white); padding: 30px; border-radius: 16px 16px 0 0; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--white); border: 1px solid #e2e8f0; border-top: none; }
+        .meta-item { padding: 20px; border-right: 1px solid #e2e8f0; }
+        .meta-item:last-child { border-right: none; }
+        .meta-item label { display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .meta-item span { font-size: 16px; font-weight: 600; color: var(--primary); }
+        .table-card { background: var(--white); border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 16px 16px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f1f5f9; padding: 15px; text-align: left; font-size: 12px; color: #64748b; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: #ecfdf5; color: var(--success); }
+        .badge-danger { background: #fef2f2; color: var(--danger); }
+        .btn-pdf { background: var(--accent); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+        .text-success { color: var(--success) !important; }
+        .text-danger { color: var(--danger) !important; }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <div class="header-card">
+            <div>
+                <h1 style="margin:0;">Final Examination Report</h1>
+                <p style="color:#64748b; margin:5px 0 0;">Academic Year 2025/2026</p>
+            </div>
+            <a href="/admin/download-exam-report/{{ unit_code }}" class="btn-pdf">
+                <i class="fas fa-file-pdf"></i> Download PDF
+            </a>
+        </div>
+
+        <div class="meta-grid">
+            <div class="meta-item">
+                <label>Unit</label>
+                <span>{{ unit_name }} ({{ unit_code }})</span>
+            </div>
+            <div class="meta-item">
+                <label>Course Lecturer</label>
+                <span>{{ lecturer_name }}</span>
+            </div>
+            <div class="meta-item">
+                <label>Examination Attendance</label>
+                <span class="{% if overall_attendance|float < 75 %}text-danger{% else %}text-success{% endif %}">
+                    {{ overall_attendance }}%
+                </span>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student Name</th>
+                        <th>Registration No.</th>
+                        <th>Exam Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ s[0] }}</strong></td>
+                        <td><code>{{ s[1] }}</code></td>
+                        <td>
+                            {% if s[2] > 0 %}
+                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> PRESENT</span>
+                            {% else %}
+                            <span class="badge badge-danger"><i class="fas fa-times-circle"></i> ABSENT</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

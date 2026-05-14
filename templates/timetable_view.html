@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Timetable</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-dark: #1e293b;
+            --accent-blue: #3b82f6;
+            --bg-gray: #f1f5f9;
+            --white: #ffffff;
+            --text-main: #334155;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* CARD STYLING */
+        .glass-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary-dark);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        /* DROPDOWN STYLING */
+        .select-wrapper {
+            position: relative;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--white);
+            font-size: 16px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            appearance: none; /* Removes default arrow */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+        }
+
+        select:hover {
+            border-color: var(--accent-blue);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        /* TABLE PREVIEW (When data is loaded) */
+        .timetable-results {
+            width: 100%;
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #64748b;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:nth-child(even) { background-color: #fcfcfd; }
+        
+        .back-link {
+            margin-top: 20px;
+            display: inline-block;
+            text-decoration: none;
+            color: #64748b;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .back-link:hover { color: var(--accent-blue); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="glass-card">
+        <h2>
+            <i class="fas fa-calendar-alt" style="color: var(--accent-blue);"></i> 
+            Timetable Management
+        </h2>
+        <p class="subtitle">Select a semester to view or modify the class schedule.</p>
+
+        <div class="select-wrapper">
+            <label for="semesterSelect">Academic Period</label>
+            <select id="semesterSelect" onchange="goToTimetable(this.value)">
+                <option value="" disabled selected>-- Choose Semester --</option>
+                <option value="1.1">Year 1 - Semester 1</option>
+                <option value="1.2">Year 1 - Semester 2</option>
+                <option value="2.1">Year 2 - Semester 1</option>
+                <option value="2.2">Year 2 - Semester 2</option>
+                <option value="3.1">Year 3 - Semester 1</option>
+                <option value="3.2">Year 3 - Semester 2</option>
+                <option value="4.1">Year 4 - Semester 1</option>
+                <option value="4.2">Year 4 - Semester 2</option>
+            </select>
+        </div>
+
+        <a href="/admin-dashboard" class="back-link">
+            <i class="fas fa-arrow-left"></i> Return to Admin Dashboard
+        </a>
+    </div>
+
+    {% if semester %}
+    <div class="timetable-results">
+        <div style="padding: 20px; border-bottom: 1px solid var(--border);">
+            <h3 style="margin:0;">Schedule for Semester {{ semester }}</h3>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Unit Name</th>
+                    <th>Venue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in timetable_entries %}
+                <tr>
+                    <td>{{ entry.day }}</td>
+                    <td>{{ entry.time }}</td>
+                    <td><strong>{{ entry.unit }}</strong></td>
+                    <td>{{ entry.venue }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function goToTimetable(semester) {
+        if (semester) {
+            // Adjust this URL to match your backend route
+            window.location.href = "/timetable/semester/" + semester;
+        }
+    }
+</script>
+
+</body>
+</html>

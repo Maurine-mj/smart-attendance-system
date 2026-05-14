@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecturer Dashboard | Smart Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --white: #ffffff;
+            --dropdown-bg: #1e2b37;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: var(--primary-color);
+            color: var(--white);
+            position: fixed;
+            padding-top: 20px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        .sidebar a {
+            padding: 15px 25px;
+            display: block;
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold; 
+        }
+
+        .sidebar a:hover {
+            background: var(--secondary-color);
+            color: var(--white);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .sidebar i { margin-right: 10px; width: 20px; text-align: center; }
+
+        /* Dropdown Logic */
+        .dropdown {
+            position: relative;
+            display: block;
+        }
+
+        .dropdown-trigger {
+            font-weight: bold;
+            color: var(--white) !important;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.1);
+        }
+
+        .dropdown-content {
+            display: none;
+            background-color: var(--dropdown-bg);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .dropdown-content a {
+            padding: 12px 25px 12px 45px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+        }
+
+        .header { margin-bottom: 30px; }
+        .header h1 { font-size: 2rem; color: var(--primary-color); margin: 0; font-weight: 700; }
+        .header p { color: #7f8c8d; }
+
+        .card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--secondary-color); }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar h2, .sidebar span { display: none; }
+            .dropdown-content { position: absolute; left: 70px; top: 0; width: 200px; }
+            .main-content { margin-left: 70px; width: calc(100% - 70px); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Smart Attendance</h2>
+        
+        <a onclick="showSection('dashboard-section')">
+            <i class="fas fa-home"></i> <span>DASHBOARD</span>
+        </a>
+
+        <a onclick="showSection('reports-section')">
+            <i class="fas fa-file-alt"></i> <span>CLASS REPORTS</span>
+        </a>
+
+        <div class="dropdown">
+            <a class="dropdown-trigger">
+                <i class="fas fa-layer-group"></i> <span>CATS/RATS QUARTER</span>
+            </a>
+            <div class="dropdown-content">
+                <a onclick="showSection('cat-section')">
+                    <i class="fas fa-edit"></i> <span>CAT/RAT Attendance</span>
+                </a>
+                <a onclick="showSection('cat-reports-section')">
+                    <i class="fas fa-chart-bar"></i> <span>CAT/RAT Reports</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <a class="dropdown-trigger">
+                <i class="fas fa-graduation-cap"></i> <span>EXAMINATION QUARTER</span>
+            </a>
+            <div class="dropdown-content">
+                <a onclick="showSection('exam-section')">
+                    <i class="fas fa-book"></i> <span>Examination Attendance</span>
+                </a>
+                <a onclick="showSection('exam-reports-section')">
+                    <i class="fas fa-file-signature"></i> <span>Exam Reports</span>
+                </a>
+            </div>
+        </div>
+
+        <a href="/"><i class="fas fa-sign-out-alt"></i> <span>LOGOUT</span></a>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="dashboard-section" class="content-wrapper">
+            <div class="header">
+                <h1>Lecturer Dashboard</h1>
+                <p>Welcome back, Professor. Please initialize your class session below.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-play-circle"></i> Start New Session</h3>
+                <form method="POST" action="/lecturer/start-class">
+                    <div class="form-group">
+                        <label for="unit_code">Unit Identification</label>
+                        <input type="text" id="unit_code" name="unit_code" placeholder="e.g., BIT 2204" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="staff_id">Official Staff ID</label>
+                        <input type="text" id="staff_id" name="staff_id" placeholder="e.g., LECT-1001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="week_number">Current Academic Week</label>
+                        <select id="week_number" name="week_number" required>
+                            {% for i in range(1, 15) %}
+                                <option value="{{ i }}">Week {{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit"><i class="fas fa-bolt"></i> Initialize Attendance Session</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="reports-section" class="content-wrapper" style="display: none;">
+            <div class="header">
+                <h1>Class Reports</h1>
+                <p>Access historical attendance data.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--accent-color);"><i class="fas fa-search"></i> Review Past Reports</h3>
+                <form method="POST" action="/lecturer/view-report">
+                    <div class="form-group">
+                        <label for="rev_staff_id">Official Staff ID</label>
+                        <input type="text" id="rev_staff_id" name="staff_id" placeholder="Enter Staff ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rev_unit_code">Unit Code</label>
+                        <input type="text" id="rev_unit_code" name="unit_code" placeholder="e.g., BIT 2204" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rev_week">Select Week</label>
+                        <select id="rev_week" name="week_number" required>
+                            {% for i in range(1, 15) %}
+                                <option value="{{ i }}">Week {{ i }} Report</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" style="background: var(--accent-color);"><i class="fas fa-file-export"></i> View Report</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="cat-section" class="content-wrapper" style="display: none;">
+            <div class="header">
+                <h1>CAT/RAT Attendance</h1>
+                <p>Register attendance for specialized assessments.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-pen-nib"></i> Start CAT/RAT Session</h3>
+                <form method="POST" action="/lecturer/start-cat">
+                    <div class="form-group">
+                        <label for="cat_staff_id">Official Staff ID</label>
+                        <input type="text" id="cat_staff_id" name="staff_id" placeholder="e.g., LECT-1001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cat_unit_code">Unit Code</label>
+                        <input type="text" id="cat_unit_code" name="unit_code" placeholder="e.g., BIT 2204" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="assessment_type">Assessment Type</label>
+                        <select id="assessment_type" name="assessment_type" required>
+                            <option value="1">CAT/RAT 1</option>
+                            <option value="2">CAT/RAT 2</option>
+                            <option value="3">CAT/RAT 3</option>
+                        </select>
+                    </div>
+                    <button type="submit" style="background: var(--primary-color);"><i class="fas fa-door-open"></i> Open CAT Session</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="cat-reports-section" class="content-wrapper" style="display: none;">
+            <div class="header">
+                <h1>CAT/RAT Reports</h1>
+                <p>Access historical assessment data.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--accent-color);"><i class="fas fa-search"></i> Review CAT Results</h3>
+                <form method="POST" action="/lecturer/view-cat-report">
+                    <div class="form-group">
+                        <label for="cat_rev_staff_id">Official Staff ID</label>
+                        <input type="text" id="cat_rev_staff_id" name="staff_id" placeholder="Enter Staff ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cat_rev_unit_code">Unit Code</label>
+                        <input type="text" id="cat_rev_unit_code" name="unit_code" placeholder="e.g., BIT 2204" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cat_rev_type">Select CAT</label>
+                        <select id="cat_rev_type" name="assessment_type" required>
+                            <option value="1">CAT 1</option>
+                            <option value="2">CAT 2</option>
+                            <option value="3">CAT 3</option>
+                        </select>
+                    </div>
+                    <button type="submit" style="background: var(--accent-color);"><i class="fas fa-file-export"></i> View CAT Report</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="exam-section" class="content-wrapper" style="display: none;">
+            <div class="header">
+                <h1>Examination Attendance</h1>
+                <p>Initialize official final exam session.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-university"></i> Start Final Exam</h3>
+                <form method="POST" action="/lecturer/start-exam">
+                    <div class="form-group">
+                        <label for="exam_staff_id">Official Staff ID</label>
+                        <input type="text" id="exam_staff_id" name="staff_id" placeholder="Enter Staff ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exam_unit_code">Unit Code</label>
+                        <input type="text" id="exam_unit_code" name="unit_code" placeholder="e.g., BIT 2204" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exam_type">Exam Category</label>
+                        <select id="exam_type" name="exam_type" required>
+                            <option value="Normal">Normal Exam</option>
+                            <option value="Supplementary">Supplementary</option>
+                            <option value="Special">Special Exam</option>
+                            <option value="Retake">Retake</option>
+                        </select>
+                    </div>
+                    <button type="submit" style="background: #c0392b;"><i class="fas fa-lock"></i> Initialize Exam Session</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="exam-reports-section" class="content-wrapper" style="display: none;">
+            <div class="header">
+                <h1>Exam Reports</h1>
+                <p>Access examination attendance reports.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--accent-color);"><i class="fas fa-file-signature"></i> Review Exam Report</h3>
+                <form method="POST" action="/lecturer/view-exam-report">
+                    <div class="form-group">
+                        <label for="exam_rev_staff_id">Official Staff ID</label>
+                        <input type="text" id="exam_rev_staff_id" name="staff_id" placeholder="Enter Staff ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exam_rev_unit_code">Unit Code</label>
+                        <input type="text" id="exam_rev_unit_code" name="unit_code" placeholder="e.g., BIT 2204" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exam_rev_type">Exam Category</label>
+                        <select id="exam_rev_type" name="exam_type" required>
+                            <option value="Normal">Normal Exam</option>
+                            <option value="Supplementary">Supplementary</option>
+                            <option value="Special">Special Exam</option>
+                            <option value="Retake">Retake</option>
+                        </select>
+                    </div>
+                    <button type="submit" style="background: var(--accent-color);"><i class="fas fa-file-export"></i> View Exam Report</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="toast-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="toast" id="toast-msg">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+    </div>
+
+    <script>
+    function showSection(sectionId) {
+        const sections = document.querySelectorAll('.content-wrapper');
+        sections.forEach(section => {
+            section.style.display = 'none';
+        });
+
+        const target = document.getElementById(sectionId);
+        if(target) {
+            target.style.display = 'block';
+        }
+    }
+
+    // 🔥 AUTO OPEN SECTION FROM FLASK
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const section = urlParams.get('section');
+
+        if(section){
+            showSection(section);
+        } else {
+            showSection('dashboard-section');
+        }
+    }
+</script>
+
+<script>
+    setTimeout(() => {
+        const toast = document.getElementById('toast-msg');
+        if (toast) {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 500);
+        }
+    }, 3000); // disappears after 3 seconds
+</script>
+
+</body>
+</html>

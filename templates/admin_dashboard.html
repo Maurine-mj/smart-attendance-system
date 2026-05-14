@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | HOD Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-navy: #1e293b;
+            --accent-blue: #3b82f6;
+            --bg-gray: #f1f5f9;
+            --white: #ffffff;
+            --text-dark: #334155;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR NAV */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-navy);
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+            color: var(--accent-blue);
+            text-align: center;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 14px 18px;
+            text-align: left;
+            width: 100%;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .nav-btn i { width: 20px; }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        /* DROPDOWN LOGIC */
+        .dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            left: 100%;
+            top: 0;
+            background-color: var(--primary-navy);
+            min-width: 220px;
+            box-shadow: 8px 0 15px rgba(0,0,0,0.2);
+            border-radius: 0 8px 8px 0;
+            z-index: 1000;
+            padding: 10px;
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .dropdown-item {
+            color: #94a3b8;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+            padding-left: 20px;
+        }
+
+        /* MAIN CONTENT AREA */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { font-size: 24px; margin: 0; color: var(--primary-navy); }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        /* FORM STYLING */
+        .report-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 500px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        input, select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 15px;
+            background: white;
+            outline: none;
+        }
+
+        .submit-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #2563eb;
+        }
+
+        /* TABLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            padding: 14px;
+            font-weight: 600;
+            color: #64748b;
+            border-bottom: 2px solid var(--border-color);
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 15px;
+        }
+
+        /* SECTIONS */
+        .section { display: none; animation: fadeIn 0.3s ease-in; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>HOD Admin</h2>
+    
+    <button class="nav-btn active" onclick="showSection('students', this)">
+        <i class="fas fa-user-graduate"></i> Registered Students
+    </button>
+    
+    <button class="nav-btn" onclick="window.location.href='/unit-management'">
+        <i class="fas fa-book"></i> Unit Management
+    </button>
+    
+    <button class="nav-btn" onclick="window.location.href='/lecturers'">
+        <i class="fas fa-chalkboard-teacher"></i> Registered Lecturers
+    </button>
+    
+    <button class="nav-btn" onclick="showSection('timetable', this)">
+        <i class="fas fa-calendar-alt"></i> Semester Timetable
+    </button>
+
+    <div class="dropdown">
+        <button class="nav-btn">
+            <i class="fas fa-file-contract"></i> Reports 
+            <i class="fas fa-chevron-right" style="margin-left: auto; font-size: 10px;"></i>
+        </button>
+        <div class="dropdown-content">
+            <a onclick="showSection('class-report-sec', this)" class="dropdown-item">
+                <i class="fas fa-chalkboard"></i> Class Reports
+            </a>
+            <a onclick="showSection('cat-report-sec', this)" class="dropdown-item">
+                <i class="fas fa-pencil-alt"></i> CAT/RAT Reports
+            </a>
+            <a onclick="showSection('exam-report-sec', this)" class="dropdown-item">
+                <i class="fas fa-graduation-cap"></i> Examination Reports
+            </a>
+        </div>
+    </div>
+    
+    <button class="nav-btn" onclick="window.location.href='/'" style="margin-top: auto;">
+        <i class="fas fa-sign-out-alt"></i> Exit Portal
+    </button>
+</div>
+
+<div class="main-content">
+    <header>
+        <h1 id="page-title">Admin Overview</h1>
+        <div class="user-info">
+            <span style="color: #64748b; font-size: 14px;"><i class="fas fa-clock"></i> Session: 2025/2026</span>
+        </div>
+    </header>
+
+    <div id="students" class="section" style="display: block;">
+        <div class="card">
+            <h2><i class="fas fa-users"></i> Registered Students List</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Registration Number</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td><strong>{{ s[1] }}</strong></td>
+                        <td>{{ s[2] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="timetable" class="section">
+        <div class="card">
+            <h2><i class="fas fa-calendar-check"></i> Academic Timetable</h2>
+            <p>Select a semester to view the unit schedule.</p>
+            <select onchange="goToTimetable(this.value)">
+                <option value="">Choose Semester...</option>
+                <option value="1.1">Year 1 - Semester 1</option>
+                <option value="1.2">Year 1 - Semester 2</option>
+                <option value="2.1">Year 2 - Semester 1</option>
+                <option value="2.2">Year 2 - Semester 2</option>
+                <option value="3.1">Year 3 - Semester 1</option>
+                <option value="3.2">Year 3 - Semester 2</option>
+                <option value="4.1">Year 4 - Semester 1</option>
+                <option value="4.2">Year 4 - Semester 2</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="class-report-sec" class="section">
+        <div class="card">
+            <h2><i class="fas fa-chalkboard"></i> Generate Class Attendance Report</h2>
+            <form action="/admin/view_class_report" method="GET" class="report-form">
+                <div class="form-group">
+                    <label>Unit Code</label>
+                    <input type="text" name="unit_code" placeholder="e.g. SMA 2101" required>
+                </div>
+                <button type="submit" class="submit-btn">View Class Report</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="cat-report-sec" class="section">
+        <div class="card">
+            <h2><i class="fas fa-pencil-alt"></i> Generate CAT/RAT Report</h2>
+            <form action="/admin/view_cat_report" method="GET" class="report-form">
+                <div class="form-group">
+                    <label>Unit Code</label>
+                    <input type="text" name="unit_code" placeholder="e.g. SMA 2101" required>
+                </div>
+                <div class="form-group">
+                    <label>CAT Number</label>
+                    <select name="cat_number" required>
+                        <option value="1">CAT 1</option>
+                        <option value="2">CAT 2</option>
+                        <option value="3">CAT 3 / RAT</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">View CAT Report</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="exam-report-sec" class="section">
+        <div class="card">
+            <h2><i class="fas fa-graduation-cap"></i> Generate Examination Report</h2>
+            <form action="/admin/view_exam_report" method="GET" class="report-form">
+                <div class="form-group">
+                    <label>Unit Code</label>
+                    <input type="text" name="unit_code" placeholder="e.g. SMA 2101" required>
+                </div>
+                <div class="form-group">
+                    <label>Exam Type</label>
+                    <select name="exam_type" required>
+                        <option value="Normal">Normal Exam</option>
+                        <option value="Special">Special Exam</option>
+                        <option value="Supplementary">Supplementary</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">View Exam Report</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function showSection(sectionId, btn) {
+    // Hide all sections
+    let sections = document.querySelectorAll(".section");
+    sections.forEach(section => section.style.display = "none");
+
+    // Remove active class from all buttons and dropdown items
+    let buttons = document.querySelectorAll(".nav-btn, .dropdown-item");
+    buttons.forEach(b => b.classList.remove("active"));
+
+    // Show selected section
+    const target = document.getElementById(sectionId);
+    if(target) target.style.display = "block";
+    
+    // Add active class to clicked element
+    if(btn) btn.classList.add("active");
+
+    // Update page title
+    const titleMap = {
+        'students': 'Registered Students',
+        'timetable': 'Academic Timetable',
+        'class-report-sec': 'Class Reports',
+        'cat-report-sec': 'CAT Reports',
+        'exam-report-sec': 'Examination Reports'
+    };
+    document.getElementById("page-title").innerText = titleMap[sectionId] || "Admin Overview";
+}
+
+function goToTimetable(semester) {
+    if (semester) {
+        window.location.href = "/timetable/semester/" + semester;
+    }
+}
+</script>
+
+</body>
+</html>

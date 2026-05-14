@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Lecturers | Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #3b82f6;
+            --bg-body: #f8fafc;
+            --white: #ffffff;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--primary);
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* HEADER SECTION */
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: var(--white);
+            color: var(--primary);
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #f1f5f9;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        /* CARD BOX */
+        .data-card {
+            background: var(--white);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        /* SEARCH BAR MOCKUP */
+        .search-container {
+            padding: 20px;
+            background: #fdfdfd;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 10px 10px 35px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* TABLE STYLING */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            text-align: left;
+            padding: 15px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .avatar-placeholder {
+            width: 32px;
+            height: 32px;
+            background: #e2e8f0;
+            color: #475569;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .staff-id-tag {
+            background: #eff6ff;
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header-area">
+        <h1><i class="fas fa-users-rectangle" style="color: var(--accent);"></i> Faculty Directory</h1>
+        <a href="/admin-dashboard" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="data-card">
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="lecSearch" placeholder="Search by name or ID..." onkeyup="filterTable()">
+            </div>
+        </div>
+
+        <table id="lecturerTable">
+            <thead>
+                <tr>
+                    <th>Lecturer Name</th>
+                    <th>Staff Identification</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in lecturers %}
+                <tr>
+                    <td>
+                        <div class="avatar-placeholder">
+                            {{ l[1][0] | upper }}
+                        </div>
+                        <strong>{{ l[1] }}</strong>
+                    </td>
+                    <td>
+                        <span class="staff-id-tag">{{ l[2] }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div id="noResults" style="display:none; padding: 40px; text-align: center; color: var(--text-muted);">
+            <i class="fas fa-user-slash" style="font-size: 24px; margin-bottom: 10px;"></i>
+            <p>No lecturers found matching that search.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        let input = document.getElementById("lecSearch");
+        let filter = input.value.toUpperCase();
+        let table = document.getElementById("lecturerTable");
+        let tr = table.getElementsByTagName("tr");
+        let noResults = document.getElementById("noResults");
+        let found = false;
+
+        for (let i = 1; i < tr.length; i++) {
+            let tdName = tr[i].getElementsByTagName("td")[0];
+            let tdId = tr[i].getElementsByTagName("td")[1];
+            if (tdName || tdId) {
+                let textValue = (tdName.textContent || tdName.innerText) + 
+                                (tdId.textContent || tdId.innerText);
+                if (textValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                    found = true;
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+        
+        noResults.style.display = found ? "none" : "block";
+        table.style.display = found ? "" : "none";
+    }
+</script>
+
+</body>
+</html>
