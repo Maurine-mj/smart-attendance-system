@@ -61,7 +61,36 @@
             font-size: 14px;
         }
 
-        /* NEW DOWNLOAD BUTTON STYLE */
+        .report-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* BACK BUTTON STYLE */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--white);
+            color: var(--primary-navy);
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .btn-back:hover {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+            color: var(--accent-blue);
+        }
+
+        /* DOWNLOAD BUTTON STYLE */
         .btn-download {
             display: inline-flex;
             align-items: center;
@@ -74,7 +103,7 @@
             font-weight: 600;
             font-size: 14px;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3), 0 2px 4px -1px rgba(59, 130, 246, 0.06);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
             border: none;
             cursor: pointer;
         }
@@ -83,14 +112,6 @@
             background-color: var(--accent-hover);
             transform: translateY(-2px);
             box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
-        }
-
-        .btn-download:active {
-            transform: translateY(0);
-        }
-
-        .btn-download i {
-            font-size: 16px;
         }
 
         /* INFO GRID */
@@ -191,7 +212,7 @@
         @media print {
             body { background: white; padding: 0; }
             .report-container { box-shadow: none; border: none; width: 100%; max-width: 100%; }
-            .btn-download { display: none; }
+            .btn-download, .btn-back { display: none; }
             .report-header { border-bottom: 2px solid #000; }
         }
     </style>
@@ -206,6 +227,11 @@
             <p><i class="far fa-calendar-alt"></i> Generated: <span id="currentDate"></span></p>
         </div>
         <div class="report-actions">
+            <a href="javascript:history.back()" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back</span>
+            </a>
+            
             <a href="/admin/download-class-report/{{ unit_code }}" class="btn-download">
                 <i class="fas fa-cloud-download-alt"></i>
                 <span>Download PDF Report</span>
